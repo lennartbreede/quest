@@ -1,0 +1,5 @@
+# Created by compiling with ghc; runghc leaves nothing behind.
+*.o
+*.hi
+/Demo
+/Tests
