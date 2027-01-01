@@ -22,6 +22,7 @@ The design is inspired by Tim Cain's quest system, with the deliberate addition 
 | --- | --- |
 | C | [c/](c/) |
 | Rust | [rust/](rust/) |
+| Python | [python/](python/) |
 
 The C implementation is the initial behavioral reference. Other languages are free to choose their own internal representation and idiomatic APIs.
 
