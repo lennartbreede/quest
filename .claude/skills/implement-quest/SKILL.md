@@ -71,6 +71,9 @@ Write readable automated tests with the language's native facilities, or the
 nearest equivalent, and cite the rule IDs they cover. Include:
 
 - the name and initial state
+- invalid names being rejected: empty, and only whitespace, including spaces,
+  tabs, and newlines
+- a valid name with surrounding whitespace being kept unchanged
 - every normal progression
 - skipped, backward, and same-state transitions
 - setting Botched directly

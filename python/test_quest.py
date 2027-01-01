@@ -51,6 +51,9 @@ class QuestTest(unittest.TestCase):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 Quest(name)
 
+    def test_r1_name_is_kept_unchanged(self) -> None:
+        self.assertEqual(Quest(" Test ").name, " Test ")
+
     def test_r3_r5_progresses_in_order(self) -> None:
         quest = Quest("Test")
         seen = [quest.state.value]

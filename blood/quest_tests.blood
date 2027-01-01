@@ -22,6 +22,11 @@ test "R1: a name cannot be empty or only whitespace" {
     }
 }
 
+test "R1: a name is kept unchanged" {
+    let q = quest.Quest.new(" Find the lost cat ")?
+    assert q.name() == " Find the lost cat "
+}
+
 test "R3 R5: each state advances to the next" {
     let q = quest_at(0)?
     for to in [quest.Progress.Mentioned, .Accepted, .Achieved, .Completed] {

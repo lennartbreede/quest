@@ -42,6 +42,11 @@ test "R1: a name cannot be empty or only whitespace" {
     try testing.expectError(error.BlankName, Quest.init(" \t\n"));
 }
 
+test "R1: a name is kept unchanged" {
+    const quest = try Quest.init(" Find the ring ");
+    try testing.expectEqualStrings(" Find the ring ", quest.name);
+}
+
 test "R6: there is no botched progress to pass to setState" {
     try testing.expect(!@hasField(Progress, "botched"));
 }

@@ -38,7 +38,10 @@ The Rust implementation shows the desired level of complexity. It is not an arch
 
 The following contract is independent of language, naming conventions, representation, and implementation strategy. Rule IDs are stable, so that tests and documentation can cite them.
 
-- **R1**: Every quest has a name. It must not be empty or consist only of whitespace.
+- **R1**: Every quest has a name with at least one non-whitespace character.
+  - Empty and whitespace-only names, such as `""`, `"   "`, and `"\t\n"`, are rejected during construction, by any mechanism idiomatic to the language.
+  - Valid names are kept unchanged, without trimming or normalizing: `" Find the Water Chip "` keeps its spaces.
+  - Whitespace is whatever the language conventionally treats as such. Implementations may differ on Unicode whitespace.
 - **R2**: Every quest starts in the Unknown state.
 - **R3**: The normal states are, in order:
   1. Unknown — the player has not heard about the quest.

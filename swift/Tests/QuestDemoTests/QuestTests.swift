@@ -27,6 +27,11 @@ func blankNames() async {
   await #expect(processExitsWith: .failure) { _ = Quest(name: " \t\n") }
 }
 
+@Test("R1: a name is kept unchanged")
+func nameIsKept() {
+  #expect(Quest(name: " Find the sword ").name == " Find the sword ")
+}
+
 @Test("R3, R5: a quest advances through every state in order")
 func normalProgression() throws {
   var quest = Quest(name: "Test")

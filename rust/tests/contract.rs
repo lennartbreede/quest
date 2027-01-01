@@ -70,6 +70,11 @@ fn r1_a_name_cannot_be_only_whitespace() {
 }
 
 #[test]
+fn r1_a_name_is_kept_unchanged() {
+    assert_eq!(Quest::new(" Find the ring ").name(), " Find the ring ");
+}
+
+#[test]
 fn r3_r5_quests_advance_through_every_state_in_order() {
     let mut quest = Quest::new("Find the ring");
     for to in ORDER.into_iter().skip(1) {
