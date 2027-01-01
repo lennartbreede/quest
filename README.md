@@ -2,9 +2,9 @@
 
 A small RPG quest state machine implemented in different programming languages.
 
-The idea is to use the same familiar problem as a personal Hello World. Rather than learning a new language and solving a new problem at the same time, each implementation explores how that language approaches data modeling, state transitions, error handling, testing, and its own distinctive features.
+The idea is to use the same familiar problem as a personal Hello World. Rather than learning a new language and solving a new problem at the same time, each implementation shows how that language approaches data modeling, state transitions, error handling, and testing.
 
-Each implementation aims to be small enough to understand in its entirety, usually around 100 lines of primary code. Tests and more elaborate experiments are kept separate.
+Each implementation should be small enough to understand in its entirety, with around 100 lines of core code. Correctness and comprehensibility come first, then idiomatic usage, and only then the exploration of distinctive features. Some implementations include a small experiment, kept separate from the core.
 
 This is a learning project, not a production game engine or a performance benchmark.
 
@@ -57,7 +57,7 @@ Start a fresh session, so that earlier conversations do not influence the design
 /implement-quest <language> [focus]
 ```
 
-With another coding agent, ask it to follow [the workflow](.claude/skills/implement-quest/SKILL.md) for your chosen language. The workflow pauses after design so you can choose which language features to explore, and includes a review by [an independent reviewer](.claude/agents/quest-reviewer.md), preferably in another fresh session.
+With another coding agent, ask it to follow [the workflow](.claude/skills/implement-quest/SKILL.md) for your chosen language. The workflow pauses after design for your approval, and includes a review by [an independent reviewer](.claude/agents/quest-reviewer.md), preferably in another fresh session.
 
 ## References
 

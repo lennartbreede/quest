@@ -2,11 +2,27 @@
 
 ## Purpose
 
-This repository is a personal programming language exploration project. The quest system is a familiar problem used to study unfamiliar languages. The primary objective is to teach the developer about a language, not to implement the fastest, shortest, or most production-ready quest system.
+This repository is the developer's personal Hello World: the same small quest system, written in different languages to learn them. Its value comes from each implementation being small enough to understand in its entirety.
 
-Each implementation should be small enough to understand in its entirety, usually around 100 lines of primary code. This is a guideline, not a code-golf target: never trade clarity for lines. Tests, the demo, and separate experiments do not count towards it.
+The priorities, in order:
 
-Within that size, prefer idiomatic code that shows what is distinctive about the language over a mechanical translation of the C implementation. Every type, abstraction, and check should earn its place by making the code clearer or teaching something about the language. Keep more elaborate experiments outside the primary implementation, and only where they teach enough to justify their complexity.
+1. Correctness
+2. Comprehensibility
+3. Idiomatic language usage
+4. Exploration of distinctive language features
+
+Educational value does not justify unnecessary complexity. Knowing when not to use a language feature is as valuable as knowing how to use it.
+
+### Guidelines
+
+- Aim for around 100 lines of core implementation code. This is a readability guideline, not a limit, and not a reason to compress code.
+- Prefer straightforward data structures and operations. Every additional type, layer, or indirection needs a meaningful justification.
+- Use compile-time guarantees where they stay easy to understand. Runtime validation is perfectly acceptable.
+- Do not force language-specific features, or differences between implementations. Similar designs in two languages are fine, and so is having no experiments.
+- Keep an optional experiment small, and separate from the core implementation. Remove it if it does not earn its place, even if it already works.
+- Keep the demo short, the tests readable, and the documentation about what is genuinely interesting. Tests do not count towards the 100 lines.
+
+The Rust implementation shows the desired level of complexity. It is not an architecture to copy.
 
 ## Repository boundaries
 
@@ -53,7 +69,7 @@ For a language with a type system that makes a forbidden operation unrepresentab
 
 Keep the quest independent of quest givers, NPCs, dialogue, persistence, global managers, and game-world entities. These are separate exercises unless requested.
 
-The C implementation is a behavioral reference, not a representation or API template. The project deliberately requires one-step progression and adds a name. Enforce the contract's invariants, including the name and initial state, where the language makes that simple, even where C leaves them to the caller. Operations must never break a rule. If making an invalid value unrepresentable would need extra types or conversions, private state and tests are enough; document the limit. Do not add invariants that the contract does not ask for.
+The C implementation is a behavioral reference, not a representation or API template. The project deliberately requires one-step progression and adds a name. Enforce the contract's invariants, including the name and initial state, where the language makes that simple, even where C leaves them to the caller. Operations must never break a rule. If ruling out an invalid value would take extra types or conversions, runtime checks and tests are enough; document the limit. Do not add invariants that the contract does not ask for.
 
 ## Implementing a language
 

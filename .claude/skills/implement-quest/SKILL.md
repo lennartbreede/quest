@@ -10,25 +10,16 @@ disable-model-invocation: true
 The developer names a target language, and optionally a focus such as a
 feature to explore. If no language was given, ask for one.
 
-Paths are relative to the repository root. Read `CLAUDE.md` first: its
-behavioral contract (rules R1, R2, ...) is mandatory and its repository
-boundaries apply throughout.
+Paths are relative to the repository root. Read `CLAUDE.md` first. Its
+behavioral contract (rules R1, R2, ...) is mandatory, its priorities decide
+trade-offs, and its repository boundaries apply throughout.
 
 Design from the contract alone. Until stage 4, do not open `c/`, any other
 implementation, or the root `README.md`, which describes existing designs.
 
-Start in a fresh session where possible. Context from an earlier conversation,
-especially one that has read or discussed another implementation, undermines
-an independent design. If this session already has such context, tell the
-developer before starting stage 1 and recommend a new session. If they prefer
-to continue, record it in the documentation.
-
-Label every notable decision as one of:
-
-- **Contract**: required by a rule. Cite its ID.
-- **Idiom**: what an experienced user of this language would normally do.
-- **Experiment**: chosen for its teaching value. Name the conventional
-  alternative.
+Start in a fresh session where possible, since earlier conversations about
+other implementations undermine an independent design. If this session already
+has such context, tell the developer before starting and recommend a new one.
 
 ## 1. Research
 
@@ -36,50 +27,48 @@ Label every notable decision as one of:
   exists, stop and ask.
 - Check the installed toolchain and its version. If it is missing, ask before
   installing anything.
-- Using official documentation for that version, study the language's design
-  philosophy, idioms, standard library, testing facilities, and distinctive
-  features. Keep the links.
+- Using official documentation for that version, study the language's idioms,
+  standard library, testing facilities, and distinctive features. Keep the
+  links that matter.
 - Do not guess at syntax or capabilities. Compile a small probe, outside the
   repository, for any feature you are unsure of.
 
 ## 2. Design
 
-- Explore how the language could model the quest. Where alternatives differ
-  in a way worth learning from, compare them. Do not invent weak ones to fill
-  out a comparison.
-- Start from the simplest idiomatic design and justify each addition to it.
-  Estimate the length of the primary implementation, and explain anything well
-  beyond 100 lines.
-- Recommend a design. Show its core types and operations, how callers
-  distinguish rejection from success (R14), and which rules are enforced at
-  compile time and which at run time.
-- Enforce the name and initial state (R1, R2) as `CLAUDE.md` describes.
-- If an operation consumes its input, show how the quest survives rejection.
-- Propose experiments that would teach something specific to this language.
-  There is no quota, and none is a valid answer. An experiment may be
-  impractical in production, but must teach enough to justify its complexity.
-  Say whether it fits in the primary implementation or belongs in a separate
-  file. Mention tempting features that you left out, and why.
+- Find the simplest idiomatic design that satisfies the contract. Justify each
+  type, layer, or indirection beyond it. Estimate the length of the core, and
+  explain anything well beyond 100 lines.
+- Show the core types and operations, how callers distinguish rejection from
+  success (R14), and which rules the compiler enforces and which are checked at
+  run time. If an operation consumes its input, show how the quest survives
+  rejection.
+- Mention an alternative only if a reader would seriously consider it.
+- Propose an experiment only if it teaches something specific to this language
+  that the core cannot show, in a small separate file. Usually that means one
+  or none. If a distinctive feature does not suit this problem, say so: that is
+  worth learning too.
 - **Stop here.** Present the design and wait for the developer to approve it
-  and choose the experiments.
+  and any experiment.
 
 ## 3. Implementation
 
-- Build the approved quest module and a runnable demo, using the language's
-  usual project layout and tooling. Keep presentation out of the core model
-  where that is natural.
-- Keep the primary implementation in one file where that is natural. It must
-  not depend on separate experiments.
-- Mark each experiment in the code with a short comment starting
-  `Experiment:`.
+- Build the approved quest and a short runnable demo. Use the language's usual
+  tooling, but no project files or structure that something this small does not
+  need.
+- Keep the core in one file where that is natural, without presentation code.
+  It must not depend on an experiment.
+- Mark an experiment with a short comment starting `Experiment:` that names the
+  conventional alternative.
 - Ignore build artifacts in a `.gitignore` in the language directory.
+- Before finishing, reread the core and remove whatever does not earn its
+  place.
 - If the approved design turns out not to work, return to the developer
   before replacing it with a substantially different one.
 
 ## 4. Verification
 
-Write automated tests with the language's native facilities, or the nearest
-equivalent, and cite the rule IDs they cover. Include:
+Write readable automated tests with the language's native facilities, or the
+nearest equivalent, and cite the rule IDs they cover. Include:
 
 - the name and initial state
 - every normal progression
@@ -93,8 +82,9 @@ equivalent, and cite the rule IDs they cover. Include:
 - rejection being distinguishable, and leaving the quest unchanged
 - independence of multiple quests
 
-Where the language makes a violation unrepresentable, show that the forbidden
-code fails to compile, if practical, instead of writing a run-time test.
+Where the compiler rules out a violation, a run-time test is not needed. Check
+that the forbidden code fails to compile, automatically if that is simple, and
+otherwise once by hand.
 
 Break several rules on purpose in a temporary copy, with its own build
 directory, and confirm that the tests notice.
@@ -112,27 +102,25 @@ contract and report the difference.
   that it does not inherit this conversation.
 - If you can do neither, ask the developer to start the review. Do not review
   your own work and call it independent.
-- Report which kind of review took place, and any context that the reviewer
-  turned out to have.
 - Fix contract violations, bugs, and false statements in comments or
-  documentation, then repeat stage 4. Report other suggestions to the
-  developer without applying them. If you disagree with a finding, say why.
+  documentation, then repeat stage 4. Have the reviewer verify the fixes.
+- Report other suggestions to the developer without applying them. If you
+  disagree with a finding, say why.
 
 ## 6. Documentation
 
-Write a `README.md` in the language directory covering:
+Write a `README.md` in the language directory, usually under 60 lines:
 
-- the toolchain version, and how to build, run, and test
-- a tour of the design and its noteworthy language features, with sources
-- how each contract rule is enforced: by construction, at run time, or by
-  convention
-- idioms and experiments, listed separately
-- alternatives considered, where they are instructive
+- the toolchain version, and how to run and test
+- the few things about the design that are genuinely interesting for this
+  language, with links to sources
+- which rules the compiler enforces, which are checked at run time, and what is
+  left to the caller
+- the experiment, if there is one
 
-Keep it short, usually under 80 lines. Explain decisions, not what the code
-already says.
-
+Leave out whatever the code already says, and the history of how it was made.
 Add the language to the table in the root `README.md`.
 
-Finish by reporting what changed, the actual verification results, open
-review findings, and any ambiguities found in the contract. Do not commit.
+Finish by reporting what changed, the length of the core, the actual
+verification results, which kind of review took place, open findings, and any
+ambiguities found in the contract. Do not commit.
