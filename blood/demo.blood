@@ -1,45 +1,23 @@
 /// Walks one quest through its life and prints each step.
 namespace quest.demo
 
-priv fn say(line: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
-    std.sys.Stdio.write_out("$line\n")?
-}
-
-priv fn label(s: quest.State) -> str {
-    match s {
-        .Unknown => "Unknown",
-        .Mentioned => "Mentioned",
-        .Accepted => "Accepted",
-        .Achieved => "Achieved",
-        .Completed => "Completed",
-        .Botched => "Botched",
-    }
-}
-
-priv fn reason(why: quest.Rejected) -> str {
-    match why {
-        .NotNext { .. } => "not the next state",
-        .IsBotched => "the quest is botched",
-        .IsCompleted => "the quest is completed",
-        .NotBotched => "the quest is not botched",
-    }
-}
-
 priv fn report(action: str, outcome: Result<(), quest.Rejected>, q: quest.Quest)
     needs { std.sys.Stdio }
     fails { std.sys.IoError }
 {
-    let result = match outcome {
-        .Ok(_) => "ok",
-        .Err(why) => "rejected, ${reason(why)}",
+    let note = match outcome {
+        .Ok(_) => "",
+        .Err(why) => " (${std.text.show(why)})",
     }
-    say("$action: $result -> ${label(q.state())}")?
+    std.sys.Stdio.write_out("$action: ${std.text.show(q.state())}$note\n")?
 }
 
-pub fn tour(mut q: quest.Quest) needs { std.sys.Stdio } fails { std.sys.IoError } {
-    say("${q.name()}: ${label(q.state())}")?
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let q = quest.Quest.new("Find the lost cat")
+    std.sys.Stdio.write_out("${q.name()}: ${std.text.show(q.state())}\n")?
+
+    report("skip to accepted", try q.set_state(.Accepted), q)?
     report("mention", try q.set_state(.Mentioned), q)?
-    report("skip to achieved", try q.set_state(.Achieved), q)?
     report("botch", try q.botch(), q)?
     report("accept while botched", try q.set_state(.Accepted), q)?
     report("unbotch", try q.unbotch(), q)?
@@ -47,9 +25,4 @@ pub fn tour(mut q: quest.Quest) needs { std.sys.Stdio } fails { std.sys.IoError 
     report("achieve", try q.set_state(.Achieved), q)?
     report("complete", try q.set_state(.Completed), q)?
     report("botch when completed", try q.botch(), q)?
-}
-
-pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, quest.EmptyName } {
-    let q = quest.Quest.new("Find the lost cat")?
-    tour(mut q)?
 }

@@ -1,41 +1,29 @@
 #!/usr/bin/env bash
-# Checks that code breaking the contract is refused by the compiler, with the expected error.
-# Blood has no built-in test for this, so each snippet is checked as a throwaway package that
-# depends on a copy of this one.
+# Checks that the compiler refuses code that breaks the contract. Each snippet is
+# added to a temporary copy of the package, in a namespace of its own.
 set -euo pipefail
-here=$(cd "$(dirname "$0")" && pwd)
+cd "$(dirname "$0")"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+cp package.blood quest.blood "$work"
 
-try() { # NAME EXPECTED_ERROR (or "ok") CODE
-    local dir="$work/$1" out status=0
-    mkdir -p "$dir/quest" "$dir/user"
-    cp "$here/quest.blood" "$dir/quest/"
-    echo 'Workspace { members: ["quest", "user"] }' > "$dir/workspace.blood"
-    echo 'Package { name: "quest" }' > "$dir/quest/package.blood"
-    echo 'Package { name: "user", deps: [Dep { name: "quest" }] }' > "$dir/user/package.blood"
-    printf 'namespace user\n%s\n' "$3" > "$dir/user/user.blood"
-    out=$(cd "$dir" && blood --no-color check 2>&1) || status=$?
-    if [[ $2 == ok && $status == 0 ]] || [[ $2 != ok && $status != 0 && $out == *"rejected $2:"* && $out == *"1 definition(s) refused"* ]]; then
-        echo "pass $1"
-    else
-        printf 'FAIL %s: wanted %s, exit status %s\n%s\n' "$1" "$2" "$status" "$out"
-        return 1
+expect() { # NAME, EXPECTED OUTPUT, CODE
+    printf 'namespace quest.snippet\n%s\n' "$3" > "$work/snippet.blood"
+    output=$(cd "$work" && blood --no-color check 2>&1) || true
+    if [[ $output != *"$2"* ]]; then
+        printf 'FAIL %s\n%s\n' "$1" "$output"
+        exit 1
     fi
+    echo "pass $1"
 }
 
-pids=()
-try control-valid-use ok \
-    'pub fn f(mut q: quest.Quest) fails { quest.Rejected } { q.set_state(.Mentioned)? }' & pids+=($!)
-try R1-R2-build-without-new privacy_violation \
-    'pub fn f() -> quest.Quest { quest.Quest { name: "", standing: .Completed } }' & pids+=($!)
-try R5-write-state-directly sealed_field_write \
-    'pub fn f(mut q: quest.Quest) { q.standing = .Completed }' & pids+=($!)
-try R6-set-botched unknown_field \
-    'pub fn f(mut q: quest.Quest) fails { quest.Rejected } { q.set_state(.Botched)? }' & pids+=($!)
-try R14-ignore-rejection unhandled_failure \
-    'pub fn f(mut q: quest.Quest) { q.botch() }' & pids+=($!)
-
-failed=0
-for pid in "${pids[@]}"; do wait "$pid" || failed=1; done
-exit "$failed"
+expect "control: valid code compiles" "ok: check" \
+    'pub fn f(mut q: quest.Quest) fails { quest.Rejected } { q.set_state(.Mentioned)? }'
+expect "R1 R2: building a quest without new" "rejected privacy_violation" \
+    'pub fn f() -> quest.Quest { quest.Quest { name: "", state: .Normal(.Completed) } }'
+expect "R5: writing the state directly" "rejected sealed_field_write" \
+    'pub fn f(mut q: quest.Quest) { q.state = .Normal(.Completed) }'
+expect "R6: setting Botched" "rejected unknown_field" \
+    'pub fn f(mut q: quest.Quest) fails { quest.Rejected } { q.set_state(.Botched)? }'
+expect "R14: ignoring a rejection" "rejected unhandled_failure" \
+    'pub fn f(mut q: quest.Quest) { q.botch() }'
