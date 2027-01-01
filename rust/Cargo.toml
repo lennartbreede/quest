@@ -1,0 +1,13 @@
+[package]
+name = "quest"
+version = "0.1.0"
+edition = "2024"
+description = "A small RPG quest state machine, written to explore Rust"
+publish = false
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
