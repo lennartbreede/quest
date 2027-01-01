@@ -1,9 +1,9 @@
-//! The behavioral contract, tested through the conventional public API.
+//! The behavioral contract, tested through the public API.
 //!
 //! R6 is enforced by construction. See the `compile_fail` example on
 //! `quest::Progress`.
 
-use quest::{EmptyName, Progress, Quest, Rejection, State};
+use quest::{Progress, Quest, Rejection, State};
 
 const ORDER: [Progress; 5] = [
     Progress::Unknown,
@@ -22,8 +22,11 @@ const UNFINISHED: [Progress; 4] = [
 ];
 
 fn quest_at(progress: Progress) -> Quest {
-    let mut quest = Quest::new("Find the ring").unwrap();
-    for step in ORDER.into_iter().skip(1).take_while(|&p| p <= progress) {
+    let mut quest = Quest::new("Find the ring");
+    for step in ORDER.into_iter().skip(1) {
+        if quest.state() == State::Normal(progress) {
+            break;
+        }
         quest.advance_to(step).unwrap();
     }
     assert_eq!(quest.state(), State::Normal(progress));
@@ -49,27 +52,19 @@ fn assert_rejected(
 
 #[test]
 fn r1_r2_a_new_quest_is_named_and_unknown() {
-    let quest = Quest::new("Find the ring").unwrap();
+    let quest = Quest::new("Find the ring");
     assert_eq!(quest.name(), "Find the ring");
     assert_eq!(quest.state(), State::Normal(Progress::Unknown));
 }
 
-/// An extra invariant of this implementation, not part of the contract.
-#[test]
-fn blank_names_are_rejected_and_others_kept_verbatim() {
-    for blank in ["", " ", "\t\n"] {
-        assert_eq!(Quest::new(blank), Err(EmptyName));
-    }
-    assert_eq!(Quest::new(" ring ").unwrap().name(), " ring ");
-}
-
 #[test]
 fn r3_r5_quests_advance_through_every_state_in_order() {
-    let mut quest = Quest::new("Find the ring").unwrap();
+    let mut quest = Quest::new("Find the ring");
     for to in ORDER.into_iter().skip(1) {
         assert_eq!(quest.advance_to(to), Ok(()));
         assert_eq!(quest.state(), State::Normal(to));
     }
+    assert_eq!(quest.name(), "Find the ring");
 }
 
 #[test]
@@ -77,7 +72,7 @@ fn r5_skips_regressions_and_repeats_are_rejected() {
     for (i, from) in UNFINISHED.into_iter().enumerate() {
         for (j, to) in ORDER.into_iter().enumerate() {
             if j != i + 1 {
-                let why = Rejection::NotNextStep { from, to };
+                let why = Rejection::NotNextStep;
                 assert_rejected(&mut quest_at(from), why, |q| q.advance_to(to));
             }
         }
@@ -91,7 +86,7 @@ fn r4_r7_r8_r10_botching_is_reversible_from_every_unfinished_state() {
         let mut quest = before.clone();
 
         assert_eq!(quest.botch(), Ok(()));
-        assert_eq!(quest.state(), State::Botched);
+        assert_eq!(quest.state(), State::Botched(progress));
         assert_eq!(quest.unbotch(), Ok(()));
         assert_eq!(quest.state(), State::Normal(progress));
         assert_eq!(quest, before);
@@ -130,19 +125,19 @@ fn r12_completed_is_terminal() {
         assert_rejected(&mut quest, Rejection::Completed, |q| q.advance_to(to));
     }
     assert_rejected(&mut quest, Rejection::Completed, Quest::botch);
-    assert_rejected(&mut quest, Rejection::Completed, Quest::unbotch);
+    assert_rejected(&mut quest, Rejection::NotBotched, Quest::unbotch);
 }
 
 #[test]
 fn quests_are_independent() {
     let mut first = quest_at(Progress::Mentioned);
     let mut second = first.clone();
-    let third = Quest::new("Return the ring").unwrap();
+    let third = Quest::new("Return the ring");
 
     first.botch().unwrap();
     second.advance_to(Progress::Accepted).unwrap();
 
-    assert_eq!(first.state(), State::Botched);
+    assert_eq!(first.state(), State::Botched(Progress::Mentioned));
     assert_eq!(second.state(), State::Normal(Progress::Accepted));
     assert_eq!(third.state(), State::Normal(Progress::Unknown));
 }
