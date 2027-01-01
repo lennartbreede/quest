@@ -19,6 +19,10 @@ pub enum State {
 @derive(Copy, Eq, Show)
 pub enum Rejected { NotNextStep, IsBotched, IsCompleted, NotBotched }
 
+/// A quest's name must not be empty or only whitespace (R1).
+@derive(Copy, Eq, Show)
+pub struct BlankName {}
+
 /// Private fields leave `Quest.new` as the only way in (R1, R2).
 pub struct Quest {
     priv name: str
@@ -26,7 +30,8 @@ pub struct Quest {
 }
 
 /// `move` takes ownership of the name, so the quest does not need to copy it.
-pub fn Quest.new(move name: str) -> Quest {
+pub fn Quest.new(move name: str) -> Quest fails { BlankName } {
+    if name.trim().is_empty() { fail BlankName {} }
     Quest { name: move name, state: .Normal(.Unknown) }
 }
 

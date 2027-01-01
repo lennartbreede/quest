@@ -35,6 +35,8 @@ class Quest:
     __slots__ = ("_name", "_progress", "_botched")
 
     def __init__(self, name: str) -> None:
+        if not name.strip():
+            raise ValueError("a quest needs a name")  # R1
         self._name = name
         self._progress = State.UNKNOWN
         self._botched = False

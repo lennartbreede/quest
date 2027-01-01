@@ -1,5 +1,17 @@
 #include "quest.h"
 
+#include <stddef.h>
+#include <string.h>
+
+bool quest_init(Quest *quest, const char *name) {
+  // A name that is all whitespace ends where its leading whitespace does.
+  if (name == NULL || name[strspn(name, " \t\n\v\f\r")] == '\0')
+    return false;
+
+  *quest = (Quest){.name = name, .state = QUEST_UNKNOWN, .botched = false};
+  return true;
+}
+
 QuestState quest_get_state(const Quest *quest) {
   return quest->botched ? QUEST_BOTCHED : quest->state;
 }

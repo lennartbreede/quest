@@ -14,12 +14,12 @@ A project this small needs no `build.zig`.
 [`Quest.zig`](Quest.zig) is the whole implementation. The file has fields at its top level because [a Zig source file is a struct](https://ziglang.org/documentation/0.17.1/#Source-File-Structs).
 
 ```zig
-var quest: Quest = .{ .name = "Find the ring" };
+var quest = try Quest.init("Find the ring");
 try quest.setState(.mentioned);
 try quest.botch();
 ```
 
-- **No constructor.** `name` has no default, so leaving it out does not compile. `state` defaults to unknown.
+- **`init` is an ordinary function.** Zig has no constructors, only a naming habit. `init` checks the name and returns a struct whose `state` defaults to unknown.
 - **A [tagged union](https://ziglang.org/documentation/0.17.1/#Tagged-union) holds the state.** It is either `normal` or `botched`, and both carry the progress. Code can only reach the progress by saying which case it expects.
 - **[Error unions](https://ziglang.org/documentation/0.17.1/#Errors) report rejection.** `Rejection!void` is either an error or nothing. Ignoring one does not compile.
 - **`?Progress` is an optional.** `next()` returns `null` for completed, and `orelse` handles that case.
@@ -34,11 +34,12 @@ The new value is built in place, so the tag changes before the old payload is re
 
 ## How the rules are enforced
 
-R1 and R6 are enforced by the compiler: a missing name and `setState(.botched)` do not compile. The compiler also insists that a rejection is handled (R14). The other rules are checked at run time and covered by [`test.zig`](test.zig).
+R6 and part of R1 are enforced by the compiler: a missing name and `setState(.botched)` do not compile. The compiler also insists that a rejection is handled (R14). The other rules are checked at run time and covered by [`test.zig`](test.zig).
 
-Two things are left to the caller:
+Three things are left to the caller:
 
 - **The state can be overwritten.** Zig has no private fields, so `quest.state = ...` compiles anywhere, and so does starting a quest in another state.
+- **`init` can be bypassed.** `Quest{ .name = "" }` compiles too, and skips the check for a blank name. That check knows only ASCII whitespace.
 - **The name is borrowed.** The quest stores a slice, not a copy, so the text has to outlive it.
 
 ## Experiment: running at compile time

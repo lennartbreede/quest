@@ -58,6 +58,18 @@ fn r1_r2_a_new_quest_is_named_and_unknown() {
 }
 
 #[test]
+#[should_panic(expected = "a quest needs a name")]
+fn r1_a_name_cannot_be_empty() {
+    Quest::new("");
+}
+
+#[test]
+#[should_panic(expected = "a quest needs a name")]
+fn r1_a_name_cannot_be_only_whitespace() {
+    Quest::new(" \t\n");
+}
+
+#[test]
 fn r3_r5_quests_advance_through_every_state_in_order() {
     let mut quest = Quest::new("Find the ring");
     for to in ORDER.into_iter().skip(1) {

@@ -3,8 +3,8 @@
 const std = @import("std");
 const Quest = @import("Quest.zig");
 
-pub fn main() void {
-    var quest: Quest = .{ .name = "Find the ring" };
+pub fn main() !void {
+    var quest = try Quest.init("Find the ring");
     std.debug.print("{s}: {}\n", .{ quest.name, quest.state });
 
     report(&quest, "skip to accepted", quest.setState(.accepted));

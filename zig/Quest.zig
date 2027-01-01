@@ -3,13 +3,13 @@
 //!
 //! Rule IDs such as R5 refer to the contract in the repository's `CLAUDE.md`.
 
+const std = @import("std");
 const Quest = @This();
 
-/// Required, since it has no default (R1). Borrowed: the quest stores a slice, so
-/// the caller must keep the text alive.
+/// Borrowed: the quest stores a slice, so the caller must keep the text alive.
 name: []const u8,
 /// Read this freely, but change it only through the functions below. Zig has no
-/// private fields, so nothing enforces that.
+/// private fields, so nothing enforces that, or the use of `init`.
 state: State = .{ .normal = .unknown }, // R2
 
 /// Normal progress, in order (R3). There is no `botched`, so passing it to
@@ -40,6 +40,12 @@ pub const State = union(enum) {
 
 /// Why an operation was rejected (R14). The quest is unchanged (R13).
 pub const Rejection = error{ Botched, NotBotched, Completed, NotNextStep };
+
+/// Creates an unknown quest. The name must not be empty or only whitespace (R1).
+pub fn init(name: []const u8) error{BlankName}!Quest {
+    if (std.mem.trim(u8, name, &std.ascii.whitespace).len == 0) return error.BlankName;
+    return .{ .name = name };
+}
 
 /// Advances to `target`, which must be exactly one step ahead (R5).
 pub fn setState(quest: *Quest, target: Progress) Rejection!void {

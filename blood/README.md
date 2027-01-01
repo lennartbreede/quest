@@ -14,7 +14,7 @@ blood lint
 [`quest.blood`](quest.blood) is the whole implementation.
 
 ```blood
-let q = quest.Quest.new("Find the lost cat")
+let q = quest.Quest.new("Find the lost cat")?
 q.set_state(.Mentioned)?
 q.botch()?
 assert q.state() == .Botched(.Mentioned)
@@ -29,7 +29,7 @@ assert q.state() == .Botched(.Mentioned)
 ## How the rules are enforced
 
 - **By the compiler**, and checked by `forbidden.sh`: a quest can only be made by `Quest.new` (R1, R2), its state cannot be written from outside (R5), Botched cannot be requested (R6), and a rejection has to be handled, or discarded explicitly (R14).
-- **At run time**, and covered by `quest_tests.blood`: everything else.
+- **At run time**, and covered by `quest_tests.blood`: everything else, including that the name is not blank (R1).
 
 ## Experiment: a captured service
 

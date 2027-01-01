@@ -13,8 +13,9 @@ static void print_result(const Quest *quest, const char *action, bool changed) {
 }
 
 int main(void) {
-  Quest quest = {
-      .name = "Find the Water Chip", .state = QUEST_UNKNOWN, .botched = false};
+  Quest quest;
+  if (!quest_init(&quest, "Find the Water Chip"))
+    return 1;
 
   printf("Quest: %s\n", quest.name);
   printf("Initial state: %s\n\n", state_names[quest_get_state(&quest)]);

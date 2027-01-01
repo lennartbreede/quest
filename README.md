@@ -46,7 +46,8 @@ cc -std=c99 -Wall -Wextra -Werror -pedantic main.c quest.c -o quest
 
 The C operations follow the transition rules, but some invariants are left to the caller:
 
-- There is no constructor, so nothing ensures that a quest has a name or starts as Unknown. `Quest q = {0};` starts as Unknown but has a null name.
+- `quest_init` checks the name and starts the quest as Unknown, but nothing forces callers to use it. `Quest q = {0};` starts as Unknown but has a null name.
+- `quest_init` stores the pointer to the name, not a copy, so the text has to outlive the quest.
 - The struct's fields are public, so code can bypass the operations and create states they would never produce, such as a quest that is both completed and botched.
 
 These are limitations of this implementation, not exceptions to the contract. Other languages are encouraged to enforce these invariants more strongly where that stays simple.

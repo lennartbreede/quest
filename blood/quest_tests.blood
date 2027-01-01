@@ -4,16 +4,22 @@ namespace quest.tests
 const ORDER: [quest.Progress; 5] = [.Unknown, .Mentioned, .Accepted, .Achieved, .Completed]
 
 /// A quest advanced `steps` times from Unknown.
-fn quest_at(steps: u64) -> quest.Quest fails { quest.Rejected } {
-    let q = quest.Quest.new("Find the lost cat")
+fn quest_at(steps: u64) -> quest.Quest fails { quest.Rejected, quest.BlankName } {
+    let q = quest.Quest.new("Find the lost cat")?
     for i in 0..steps { q.set_state(ORDER[i + 1])? }
     q
 }
 
 test "R1 R2: a new quest has its name and is Unknown" {
-    let q = quest.Quest.new("Find the lost cat")
+    let q = quest.Quest.new("Find the lost cat")?
     assert q.name() == "Find the lost cat"
     assert q.state() == .Normal(.Unknown)
+}
+
+test "R1: a name cannot be empty or only whitespace" {
+    for name in ["", " \t\n"] {
+        assert (try quest.Quest.new(name.clone())).is_err()
+    }
 }
 
 test "R3 R5: each state advances to the next" {
@@ -79,8 +85,8 @@ test "R12 R13: a completed quest rejects everything" {
 }
 
 test "quests are independent" {
-    let a = quest.Quest.new("A")
-    let b = quest.Quest.new("B")
+    let a = quest.Quest.new("A")?
+    let b = quest.Quest.new("B")?
     a.set_state(.Mentioned)?
     b.botch()?
     assert a.state() == .Normal(.Mentioned) && b.state() == .Botched(.Unknown)

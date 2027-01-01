@@ -80,9 +80,15 @@ pub struct Quest {
 
 impl Quest {
     /// Creates a quest in the Unknown state.
+    ///
+    /// # Panics
+    ///
+    /// If `name` is empty or only whitespace (R1).
     pub fn new(name: impl Into<String>) -> Self {
+        let name = name.into();
+        assert!(!name.trim().is_empty(), "a quest needs a name");
         Self {
-            name: name.into(),
+            name,
             state: State::Normal(Progress::Unknown),
         }
     }

@@ -56,8 +56,10 @@ struct Quest<S> {
 
 impl Quest<Unknown> {
     fn new(name: impl Into<String>) -> Self {
+        let name = name.into();
+        assert!(!name.trim().is_empty(), "a quest needs a name");
         Quest {
-            name: name.into(),
+            name,
             state: Unknown,
         }
     }

@@ -12,8 +12,8 @@ priv fn report(action: str, outcome: Result<(), quest.Rejected>, q: quest.Quest)
     std.sys.Stdio.write_out("$action: ${std.text.show(q.state())}$note\n")?
 }
 
-pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-    let q = quest.Quest.new("Find the lost cat")
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, quest.BlankName } {
+    let q = quest.Quest.new("Find the lost cat")?
     std.sys.Stdio.write_out("${q.name()}: ${std.text.show(q.state())}\n")?
 
     report("skip to accepted", try q.set_state(.Accepted), q)?

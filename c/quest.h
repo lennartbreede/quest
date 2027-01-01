@@ -19,6 +19,7 @@ typedef struct {
   bool botched;
 } Quest;
 
+bool quest_init(Quest *quest, const char *name);
 QuestState quest_get_state(const Quest *quest);
 bool quest_set_state(Quest *quest, QuestState state);
 bool quest_botch(Quest *quest);

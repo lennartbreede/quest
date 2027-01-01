@@ -9,7 +9,7 @@ const order = std.enums.values(Progress);
 const unfinished = order[0 .. order.len - 1];
 
 fn questAt(progress: Progress) !Quest {
-    var quest: Quest = .{ .name = "Test" };
+    var quest = try Quest.init("Test");
     for (order[1 .. @backingInt(progress) + 1]) |step| try quest.setState(step);
     return quest;
 }
@@ -28,7 +28,7 @@ fn expectRejected(expected: Quest.Rejection, before: Quest, after: *const Quest,
 }
 
 test "R1, R2: a new quest has its name and is unknown" {
-    const quest: Quest = .{ .name = "Find the ring" };
+    const quest = try Quest.init("Find the ring");
     try testing.expectEqualStrings("Find the ring", quest.name);
     try testing.expectEqual(Quest.State{ .normal = .unknown }, quest.state);
 }
@@ -37,12 +37,17 @@ test "R1: the name has no default, so it cannot be left out" {
     try testing.expect(std.meta.fieldInfo(Quest, .name).attrs.default_value_ptr == null);
 }
 
+test "R1: a name cannot be empty or only whitespace" {
+    try testing.expectError(error.BlankName, Quest.init(""));
+    try testing.expectError(error.BlankName, Quest.init(" \t\n"));
+}
+
 test "R6: there is no botched progress to pass to setState" {
     try testing.expect(!@hasField(Progress, "botched"));
 }
 
 test "R3, R5: normal progression visits every state in order" {
-    var quest: Quest = .{ .name = "Test" };
+    var quest = try Quest.init("Test");
     for ([_]Progress{ .mentioned, .accepted, .achieved, .completed }) |step| {
         try quest.setState(step);
         try testing.expectEqual(Quest.State{ .normal = step }, quest.state);
@@ -105,7 +110,7 @@ test "R12: a completed quest rejects every operation" {
 }
 
 test "quests are independent, including copies" {
-    var first: Quest = .{ .name = "First" };
+    var first = try Quest.init("First");
     var second = first;
     second.name = "Second";
     try first.setState(.mentioned);

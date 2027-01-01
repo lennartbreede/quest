@@ -29,22 +29,20 @@ assert_eq!(quest.advance_to(Progress::Accepted), Err(Rejection::Botched));
 - **`match` is exhaustive, up to a point.** A new `Progress` step does not compile until `next` handles it. `advance_to` and `botch` end in a catch-all arm, so they would accept it silently: a second final state would need its own arm there.
 - **`Result` carries the reason for a rejection**, and the compiler warns if a caller ignores it. Implementing `Display` and `Error` lets `Rejection` work with `?` and other error types.
 - **Nothing is stored on rejection.** Each operation returns before it assigns.
+- **A blank name panics.** A `Result` is for failures that a caller is expected to handle. A blank name is a mistake in the calling code, so `new` stops the program instead.
 - **Operations take `&mut self`**, so nothing else can be reading or changing the quest at that moment.
 
 ## How the rules are enforced
 
 | Rules | Enforced by |
 | --- | --- |
-| R1 name, R2 starts Unknown | Private fields and a single constructor |
+| R1 name, R2 starts Unknown | Private fields and a single constructor, which panics if the name is blank |
 | R6 no setting Botched | The type of `advance_to`, shown by a `compile_fail` documentation test |
 | R4, R8 botching keeps progress | The data in `State::Botched` |
 | R3, R5, R7, R9–R13 | Run-time checks, covered by tests |
 | R14 rejection is distinguishable | `Result` |
 
-Two limits are deliberate:
-
-- `State::Botched(Progress::Completed)` can be written down, although no operation on a quest produces it. Ruling it out needs a second progress enum without `Completed`, which cost more in clarity than it gained.
-- A name may be blank. The contract does not say what counts as a name.
+One limit is deliberate: `State::Botched(Progress::Completed)` can be written down, although no operation on a quest produces it. Ruling it out needs a second progress enum without `Completed`, which cost more in clarity than it gained.
 
 ## Experiment: typestate
 

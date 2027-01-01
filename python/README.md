@@ -29,7 +29,7 @@ quest.state = State.ACCEPTED   # raises TransitionError
 
 Everything is checked at run time and covered by [`test_quest.py`](test_quest.py).
 
-Python has no private attributes. The leading underscore in `_progress` asks callers to stay away, but does not stop them. Type hints are not checked when the program runs either, so `Quest(None)` is accepted.
+Python has no private attributes. The leading underscore in `_progress` asks callers to stay away, but does not stop them. Type hints are not checked when the program runs either: `Quest(None)` fails only because `None` has no `strip()`, which the check for a blank name calls.
 
 ## Experiment: a quest as a paused function
 

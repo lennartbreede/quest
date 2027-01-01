@@ -46,6 +46,11 @@ class QuestTest(unittest.TestCase):
         with self.assertRaises(AttributeError):
             Quest("Test").name = "Other"
 
+    def test_r1_name_cannot_be_blank(self) -> None:
+        for name in ("", " \t\n"):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                Quest(name)
+
     def test_r3_r5_progresses_in_order(self) -> None:
         quest = Quest("Test")
         seen = [quest.state.value]
