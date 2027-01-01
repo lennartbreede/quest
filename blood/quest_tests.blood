@@ -1,0 +1,102 @@
+namespace quest.tests
+
+const ORDER: [quest.Progress; 5] = [.Unknown, .Mentioned, .Accepted, .Achieved, .Completed]
+const SEEN: [quest.State; 5] = [.Unknown, .Mentioned, .Accepted, .Achieved, .Completed]
+
+/// A quest advanced `steps` times from Unknown.
+fn quest_at(steps: u64) -> quest.Quest fails { quest.EmptyName, quest.Rejected } {
+    let q = quest.Quest.new("Find the lost cat")?
+    for i in 0..steps { q.set_state(ORDER[i + 1])? }
+    q
+}
+
+test "R1 R2: a quest has its name and starts Unknown" {
+    let q = quest.Quest.new(" Find the lost cat ")?
+    assert q.name() == " Find the lost cat "
+    assert q.state() == .Unknown
+}
+
+test "R1: a blank name is refused" {
+    assert (try quest.Quest.new("")).is_err()
+    assert (try quest.Quest.new(" \t\n")).is_err()
+    // No-break space, ideographic space and vertical tab, which `str.trim` leaves alone.
+    for blank in ["\u{a0}", "\u{3000}", "\u{b}"] { assert (try quest.Quest.new(blank)).is_err() }
+}
+
+test "R3 R5: each state advances to the next" {
+    let q = quest_at(0)?
+    for i in 1..5u64 {
+        q.set_state(ORDER[i])?
+        assert q.state() == SEEN[i]
+    }
+}
+
+test "R5 R13 R14: of all moves, only the next one is accepted" {
+    for from in 0..4u64 {
+        for to in 0..5u64 {
+            let q = quest_at(from)?
+            let is_next = to == from + 1
+            let expected: Result<(), quest.Rejected> = if is_next {
+                .Ok(())
+            } else {
+                .Err(.NotNext { from: SEEN[from], to: ORDER[to] })
+            }
+            assert (try q.set_state(ORDER[to])) == expected
+            assert q.state() == (if is_next { SEEN[to] } else { SEEN[from] })
+        }
+    }
+}
+
+test "R4 R7 R8 R10: every unfinished state can be botched and recovered" {
+    for at in 0..4u64 {
+        let q = quest_at(at)?
+        q.botch()?
+        assert q.state() == .Botched
+        q.unbotch()?
+        assert q.state() == SEEN[at]
+        q.set_state(ORDER[at + 1])?
+        assert q.state() == SEEN[at + 1]
+    }
+}
+
+test "R9 R11 R13: a botched quest cannot advance or be botched again" {
+    for at in 0..4u64 {
+        let q = quest_at(at)?
+        q.botch()?
+        for to in 0..5u64 { assert (try q.set_state(ORDER[to])) == .Err(.IsBotched) }
+        assert (try q.botch()) == .Err(.IsBotched)
+        assert q.state() == .Botched
+        q.unbotch()?
+        assert q.state() == SEEN[at]
+    }
+}
+
+test "R11 R13: unbotching needs a botched quest, botched before or not" {
+    for at in 0..4u64 {
+        let q = quest_at(at)?
+        assert (try q.unbotch()) == .Err(.NotBotched)
+        assert q.state() == SEEN[at]
+        q.botch()?
+        q.unbotch()?
+        assert (try q.unbotch()) == .Err(.NotBotched)
+        assert q.state() == SEEN[at]
+    }
+}
+
+test "R12 R13: a completed quest refuses everything" {
+    let q = quest_at(4)?
+    for to in 0..5u64 { assert (try q.set_state(ORDER[to])) == .Err(.IsCompleted) }
+    assert (try q.botch()) == .Err(.IsCompleted)
+    assert (try q.unbotch()) == .Err(.IsCompleted)
+    assert q.state() == .Completed
+    assert q.name() == "Find the lost cat"
+}
+
+test "quests are independent" {
+    let a = quest.Quest.new("A")?
+    let b = quest.Quest.new("B")?
+    a.set_state(.Mentioned)?
+    b.botch()?
+    assert a.state() == .Mentioned && b.state() == .Botched
+    assert a.name() == "A" && b.name() == "B"
+}

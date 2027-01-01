@@ -1,0 +1,101 @@
+/// A quest that moves through the states of the contract in the repository's CLAUDE.md.
+namespace quest
+
+/// The normal states, in order. A caller can ask for any of these, but not for Botched (R3, R6).
+@derive(Copy, Eq, Show)
+pub enum Progress { Unknown, Mentioned, Accepted, Achieved, Completed }
+
+/// What a caller can observe: normal progress, or Botched (R4).
+@derive(Copy, Eq, Show)
+pub enum State { Unknown, Mentioned, Accepted, Achieved, Completed, Botched }
+
+/// The progress an unfinished quest can have.
+@derive(Copy)
+priv enum Stage { Unknown, Mentioned, Accepted, Achieved }
+
+/// Botched remembers the stage it interrupted (R8). Completed has no stage, so a quest that is
+/// both completed and botched cannot be written down (R12).
+@derive(Copy)
+priv enum Standing {
+    Open { at: Stage }
+    Botched { at: Stage }
+    Completed
+}
+
+/// Why an operation was refused. The quest is unchanged whenever one of these is raised (R13).
+@derive(Copy, Eq, Show)
+pub enum Rejected {
+    NotNext { from: State, to: Progress }
+    IsBotched
+    IsCompleted
+    NotBotched
+}
+
+/// A quest needs a name with at least one character that is not whitespace.
+@derive(Copy, Eq, Show)
+pub struct EmptyName {}
+
+/// Private fields leave `Quest.new` as the only way in (R1, R2).
+pub struct Quest {
+    priv name: str
+    priv standing: Standing
+}
+
+/// `str.trim` only strips ASCII whitespace, so this looks at each character.
+priv fn is_blank(text: str) -> bool {
+    for c in text.chars() {
+        if !std.text.is_whitespace(c) { return false }
+    }
+    true
+}
+
+/// Starts an Unknown quest. The name is kept exactly as given.
+pub fn Quest.new(name: str) -> Quest fails { EmptyName } {
+    if is_blank(name) { fail EmptyName {} }
+    Quest { name: name.clone(), standing: .Open(.Unknown) }
+}
+
+pub fn Quest.name(q: Quest) -> view str { q.name }
+
+pub fn Quest.state(q: Quest) -> State {
+    match q.standing {
+        .Open(.Unknown) => .Unknown,
+        .Open(.Mentioned) => .Mentioned,
+        .Open(.Accepted) => .Accepted,
+        .Open(.Achieved) => .Achieved,
+        .Botched(_) => .Botched,
+        .Completed => .Completed,
+    }
+}
+
+/// Advances to `to`, which must be the next state (R5).
+pub fn Quest.set_state(mut q: Quest, to: Progress) fails { Rejected } {
+    let next: Standing = match (q.standing, to) {
+        (.Open(.Unknown), .Mentioned) => .Open(.Mentioned),
+        (.Open(.Mentioned), .Accepted) => .Open(.Accepted),
+        (.Open(.Accepted), .Achieved) => .Open(.Achieved),
+        (.Open(.Achieved), .Completed) => .Completed,
+        (.Open(_), _) => fail .NotNext { from: q.state(), to },
+        (.Botched(_), _) => fail .IsBotched,
+        (.Completed, _) => fail .IsCompleted,
+    }
+    q.standing = next
+}
+
+/// Botches an unfinished quest, keeping its progress (R7, R8).
+pub fn Quest.botch(mut q: Quest) fails { Rejected } {
+    match q.standing {
+        .Open(at) => q.standing = .Botched(at),
+        .Botched(_) => fail .IsBotched,
+        .Completed => fail .IsCompleted,
+    }
+}
+
+/// Returns a botched quest to the state it was botched in (R10).
+pub fn Quest.unbotch(mut q: Quest) fails { Rejected } {
+    match q.standing {
+        .Botched(at) => q.standing = .Open(at),
+        .Open(_) => fail .NotBotched,
+        .Completed => fail .IsCompleted,
+    }
+}
