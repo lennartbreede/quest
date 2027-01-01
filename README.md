@@ -4,6 +4,8 @@ A small RPG quest state machine implemented in different programming languages.
 
 The idea is to use the same familiar problem as a personal Hello World. Rather than learning a new language and solving a new problem at the same time, each implementation explores how that language approaches data modeling, state transitions, error handling, testing, and its own distinctive features.
 
+Each implementation aims to be small enough to understand in its entirety, usually around 100 lines of primary code. Tests and more elaborate experiments are kept separate.
+
 This is a learning project, not a production game engine or a performance benchmark.
 
 ## Quest states
@@ -45,7 +47,7 @@ The C operations follow the transition rules, but some invariants are left to th
 - There is no constructor, so nothing ensures that a quest has a name or starts as Unknown. `Quest q = {0};` starts as Unknown but has a null name.
 - The struct's fields are public, so code can bypass the operations and create states they would never produce, such as a quest that is both completed and botched.
 
-These are limitations of this implementation, not exceptions to the contract. Other languages are encouraged to enforce these invariants more strongly where they can.
+These are limitations of this implementation, not exceptions to the contract. Other languages are encouraged to enforce these invariants more strongly where that stays simple.
 
 ## Adding a language
 

@@ -4,7 +4,9 @@
 
 This repository is a personal programming language exploration project. The quest system is a familiar problem used to study unfamiliar languages. The primary objective is to teach the developer about a language, not to implement the fastest, shortest, or most production-ready quest system.
 
-Prefer meaningful exposure to language-specific features over mechanically translating the C implementation. A feature that would be overkill in production may be valuable here. Distinguish idiomatic everyday practice from deliberately educational experiments.
+Each implementation should be small enough to understand in its entirety, usually around 100 lines of primary code. This is a guideline, not a code-golf target: never trade clarity for lines. Tests, the demo, and separate experiments do not count towards it.
+
+Within that size, prefer idiomatic code that shows what is distinctive about the language over a mechanical translation of the C implementation. Every type, abstraction, and check should earn its place by making the code clearer or teaching something about the language. Keep more elaborate experiments outside the primary implementation, and only where they teach enough to justify their complexity.
 
 ## Repository boundaries
 
@@ -51,7 +53,7 @@ For a language with a type system that makes a forbidden operation unrepresentab
 
 Keep the quest independent of quest givers, NPCs, dialogue, persistence, global managers, and game-world entities. These are separate exercises unless requested.
 
-The C implementation is a behavioral reference, not a representation or API template. The project deliberately requires one-step progression and adds a name. Enforce the contract's invariants, including the name and initial state, as strongly as the language reasonably allows, even where C leaves them to the caller.
+The C implementation is a behavioral reference, not a representation or API template. The project deliberately requires one-step progression and adds a name. Enforce the contract's invariants, including the name and initial state, where the language makes that simple, even where C leaves them to the caller. Operations must never break a rule. If making an invalid value unrepresentable would need extra types or conversions, private state and tests are enough; document the limit. Do not add invariants that the contract does not ask for.
 
 ## Implementing a language
 

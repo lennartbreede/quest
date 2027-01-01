@@ -47,16 +47,19 @@ Label every notable decision as one of:
 - Explore how the language could model the quest. Where alternatives differ
   in a way worth learning from, compare them. Do not invent weak ones to fill
   out a comparison.
+- Start from the simplest idiomatic design and justify each addition to it.
+  Estimate the length of the primary implementation, and explain anything well
+  beyond 100 lines.
 - Recommend a design. Show its core types and operations, how callers
   distinguish rejection from success (R14), and which rules are enforced at
   compile time and which at run time.
-- Enforce the name and initial state (R1, R2) as strongly as the language
-  reasonably allows.
+- Enforce the name and initial state (R1, R2) as `CLAUDE.md` describes.
 - If an operation consumes its input, show how the quest survives rejection.
 - Propose experiments that would teach something specific to this language.
-  There is no quota, and none is a valid answer. Being impractical in
-  production is not a reason to reject one. Mention tempting features that
-  you left out, and why.
+  There is no quota, and none is a valid answer. An experiment may be
+  impractical in production, but must teach enough to justify its complexity.
+  Say whether it fits in the primary implementation or belongs in a separate
+  file. Mention tempting features that you left out, and why.
 - **Stop here.** Present the design and wait for the developer to approve it
   and choose the experiments.
 
@@ -65,6 +68,8 @@ Label every notable decision as one of:
 - Build the approved quest module and a runnable demo, using the language's
   usual project layout and tooling. Keep presentation out of the core model
   where that is natural.
+- Keep the primary implementation in one file where that is natural. It must
+  not depend on separate experiments.
 - Mark each experiment in the code with a short comment starting
   `Experiment:`.
 - Ignore build artifacts in a `.gitignore` in the language directory.
@@ -91,6 +96,9 @@ equivalent, and cite the rule IDs they cover. Include:
 Where the language makes a violation unrepresentable, show that the forbidden
 code fails to compile, if practical, instead of writing a run-time test.
 
+Break several rules on purpose in a temporary copy, with its own build
+directory, and confirm that the tests notice.
+
 Run the formatter, compiler or linter, tests, and demo. Then read `c/` and
 compare observable behavior. If C and the contract disagree, follow the
 contract and report the difference.
@@ -106,9 +114,9 @@ contract and report the difference.
   your own work and call it independent.
 - Report which kind of review took place, and any context that the reviewer
   turned out to have.
-- Fix contract violations and bugs, then repeat stage 4. Report other
-  suggestions to the developer without applying them. If you disagree with a
-  finding, say why.
+- Fix contract violations, bugs, and false statements in comments or
+  documentation, then repeat stage 4. Report other suggestions to the
+  developer without applying them. If you disagree with a finding, say why.
 
 ## 6. Documentation
 
@@ -120,6 +128,9 @@ Write a `README.md` in the language directory covering:
   convention
 - idioms and experiments, listed separately
 - alternatives considered, where they are instructive
+
+Keep it short, usually under 80 lines. Explain decisions, not what the code
+already says.
 
 Add the language to the table in the root `README.md`.
 
