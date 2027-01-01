@@ -38,7 +38,7 @@ The Rust implementation shows the desired level of complexity. It is not an arch
 
 The following contract is independent of language, naming conventions, representation, and implementation strategy. Rule IDs are stable, so that tests and documentation can cite them.
 
-- **R1**: Every quest has a name.
+- **R1**: Every quest has a name. It must not be empty or consist only of whitespace.
 - **R2**: Every quest starts in the Unknown state.
 - **R3**: The normal states are, in order:
   1. Unknown — the player has not heard about the quest.
