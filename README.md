@@ -28,6 +28,7 @@ The design is inspired by Tim Cain's quest system, with the deliberate addition 
 | Zig | [zig/](zig/) |
 | Blood | [blood/](blood/) |
 | Gleam | [gleam/](gleam/) |
+| Swift | [swift/](swift/) |
 
 The C implementation is the initial behavioral reference. Other languages are free to choose their own internal representation and idiomatic APIs.
 
