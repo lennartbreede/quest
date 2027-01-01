@@ -1,37 +1,32 @@
-"""Run with: python demo.py"""
+"""Walks one quest through its life. Run with: python demo.py"""
 
-from generator_quest import GeneratorQuest
-from quest import PROGRESSION, Quest, QuestState, TransitionError
+from quest import Quest, State, TransitionError
 
 
-def tell_story(quest: Quest | GeneratorQuest) -> None:
-    print(quest)
-    quest.state = QuestState.MENTIONED
-    print("  heard about it:  ", quest.state.value)
+def main() -> None:
+    quest = Quest("Rats in the Cellar")
+    print(f"{quest.name}: {quest.state.value}")
 
+    quest.state = State.MENTIONED
+    print("heard about it:", quest.state.value)
     try:
-        quest.state = QuestState.COMPLETED
+        quest.state = State.COMPLETED
     except TransitionError as error:
-        print("  tried to skip:   ", error)
+        print("tried to skip:", error)
 
     quest.botch()
-    print("  botched it:      ", quest.state.value)
-    try:
-        quest.state = QuestState.ACCEPTED
-    except TransitionError as error:
-        print("  tried to go on:  ", error)
+    print("botched it:", quest.state.value)
     quest.unbotch()
-    print("  recovered:       ", quest.state.value)
+    print("recovered:", quest.state.value)
 
-    for state in PROGRESSION[2:]:
+    for state in (State.ACCEPTED, State.ACHIEVED, State.COMPLETED):
         quest.state = state
-        print("  advanced:        ", quest.state.value)
+        print("advanced:", quest.state.value)
     try:
         quest.botch()
     except TransitionError as error:
-        print("  tried to botch:  ", error)
+        print("tried to botch:", error)
 
 
 if __name__ == "__main__":
-    tell_story(Quest("Rats in the Cellar"))
-    tell_story(GeneratorQuest("The Paused Dragon"))
+    main()

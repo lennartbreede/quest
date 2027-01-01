@@ -1,12 +1,14 @@
-"""A quest whose state follows the rules in the repository's CLAUDE.md."""
+"""A small RPG quest state machine, written to explore Python.
+
+Rule IDs such as R5 refer to the contract in the repository's CLAUDE.md.
+"""
 
 from enum import Enum
 from itertools import pairwise
-from typing import Literal
 
 
-class QuestState(Enum):
-    """Every state a caller can observe."""
+class State(Enum):
+    """What a quest can report. All but BOTCHED are normal progress, in order (R3)."""
 
     UNKNOWN = "Unknown"
     MENTIONED = "Mentioned"
@@ -16,99 +18,50 @@ class QuestState(Enum):
     BOTCHED = "Botched"
 
 
-# Experiment: a static type for the states a caller may assign, so that a type
-# checker rejects BOTCHED (R6). Conventionally, the setter would simply take a
-# QuestState. Python ignores the annotation, so the setter still validates.
-type NormalState = Literal[
-    QuestState.UNKNOWN,
-    QuestState.MENTIONED,
-    QuestState.ACCEPTED,
-    QuestState.ACHIEVED,
-    QuestState.COMPLETED,
-]
+PROGRESSION = tuple(state for state in State if state is not State.BOTCHED)
 
-PROGRESSION: tuple[NormalState, ...] = (
-    QuestState.UNKNOWN,
-    QuestState.MENTIONED,
-    QuestState.ACCEPTED,
-    QuestState.ACHIEVED,
-    QuestState.COMPLETED,
-)
-
-# COMPLETED and BOTCHED have no successor.
-_SUCCESSOR: dict[QuestState, QuestState] = dict(pairwise(PROGRESSION))
+# The allowed moves: (UNKNOWN, MENTIONED), (MENTIONED, ACCEPTED), and so on (R5).
+STEPS = tuple(pairwise(PROGRESSION))
 
 
 class TransitionError(Exception):
-    """An operation was rejected, and the quest is unchanged.
-
-    `attempted` is None for a rejected unbotch, which names no target state.
-    """
-
-    def __init__(self, current: QuestState, attempted: QuestState | None) -> None:
-        super().__init__(current, attempted)
-        self.current = current
-        self.attempted = attempted
-
-    def __str__(self) -> str:
-        if self.attempted is None:
-            return f"cannot unbotch a quest that is {self.current.value}"
-        return f"rejected transition: {self.current.value} -> {self.attempted.value}"
-
-
-def validated_name(name: str) -> str:
-    """Return the name unchanged, or raise if it is not a non-blank string."""
-    if not isinstance(name, str):
-        raise TypeError(f"name must be a str, not {type(name).__name__}")
-    if not name.strip():
-        raise ValueError("name must not be blank")
-    return name
-
-
-def require_state(value: QuestState) -> None:
-    """Raise TypeError for anything but a QuestState, including None."""
-    if not isinstance(value, QuestState):
-        raise TypeError(f"state must be a QuestState, not {type(value).__name__}")
+    """An operation was rejected (R14), and the quest is unchanged (R13)."""
 
 
 class Quest:
-    """A named quest that starts Unknown and advances one state at a time."""
+    """A named quest. Assign the next state to `state` to advance it."""
 
+    # Without this, a typo such as `quest.sate = ...` would pass silently.
     __slots__ = ("_name", "_progress", "_botched")
 
     def __init__(self, name: str) -> None:
-        self._name = validated_name(name)
-        self._progress: QuestState = QuestState.UNKNOWN
+        self._name = name
+        self._progress = State.UNKNOWN
         self._botched = False
-
-    def __repr__(self) -> str:
-        return f"<{type(self).__name__} {self._name!r}: {self.state.value}>"
 
     @property
     def name(self) -> str:
         return self._name
 
     @property
-    def state(self) -> QuestState:
-        """The observable state. Assign the next normal state to advance."""
-        return QuestState.BOTCHED if self._botched else self._progress
+    def state(self) -> State:
+        return State.BOTCHED if self._botched else self._progress
 
     @state.setter
-    def state(self, new: NormalState) -> None:
-        require_state(new)
-        current = self.state
-        if _SUCCESSOR.get(current) is not new:
-            raise TransitionError(current, new)
+    def state(self, new: State) -> None:
+        # BOTCHED is in no step, so it can be neither left nor entered here (R6, R9).
+        if (self.state, new) not in STEPS:
+            raise TransitionError(f"cannot go from {self.state} to {new}")
         self._progress = new
 
     def botch(self) -> None:
-        """Spoil the quest, keeping its progress for a later unbotch."""
-        if self.state in (QuestState.BOTCHED, QuestState.COMPLETED):
-            raise TransitionError(self.state, QuestState.BOTCHED)
+        """Spoil the quest. Its progress is kept for `unbotch` (R7, R8)."""
+        if self.state in (State.BOTCHED, State.COMPLETED):
+            raise TransitionError(f"cannot botch a quest in {self.state}")
         self._botched = True
 
     def unbotch(self) -> None:
-        """Return a botched quest to the progress it had before."""
+        """Return the quest to the state it was botched in (R10)."""
         if not self._botched:
-            raise TransitionError(self.state, None)
+            raise TransitionError(f"cannot unbotch a quest in {self.state}")
         self._botched = False
