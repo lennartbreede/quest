@@ -1,0 +1,18 @@
+(library
+ (name quest)
+ (modules quest))
+
+(executable
+ (name demo)
+ (modules demo)
+ (libraries quest))
+
+(test
+ (name test_quest)
+ (modules test_quest)
+ (libraries quest))
+
+; forbidden.t compiles snippets against the interface.
+
+(cram
+ (deps quest.mli))
